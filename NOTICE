@@ -1,0 +1,18 @@
+SYNTH.TASKER GEN
+Copyright 2026 SYNTH
+
+This product is part of the SYNTH.UNIVERSE project
+("Build your own mobile infrastructure").
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This software contains no third-party runtime dependencies
+(pure Node.js standard library). It invokes the external **Gemini
+CLI** (installed and authenticated by the user, run read-only via
+`--approval-mode plan`) to generate Tasker XML, and it writes the
+resulting `.tsk.xml` files into a local import folder so the user
+can import them in **Tasker**. The Gemini CLI contacts Google's
+cloud. Neither the Gemini CLI nor Tasker is bundled; both remain
+under their own licenses. This tool stores no API keys or
+credentials — authentication is handled entirely by the user's
+Gemini CLI. See THIRD_PARTY_NOTICES.md.

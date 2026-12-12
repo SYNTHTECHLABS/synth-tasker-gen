@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070d0c">
+<title>SYNTH.TASKER GEN</title>
+<link rel="stylesheet" href="/web/base.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="logo">S</div><div><h1>SYNTH.TASKER GEN</h1><div class="sub" id="ver">loading…</div></div>
+    <div class="live"><span class="dot" id="dot"></span><span id="liveTxt">live</span></div></div>
+
+  <div class="card" id="tokbar" style="display:none">
+    <b>Access token required</b> for generating and saving.
+    <input id="tokInput" placeholder="Paste token" autocomplete="off" style="margin-top:8px">
+    <button class="btn primary" id="tokSave" style="margin-top:8px;width:100%">Save token</button>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="card">
+    <label for="name">Task name</label>
+    <input id="name" placeholder="e.g. Morning briefing" autocomplete="off">
+    <label for="desc" style="margin-top:10px">Describe the automation (plain language)</label>
+    <textarea id="desc" placeholder="e.g. When I plug in the charger after 22:00, set volume to silent and turn on Do Not Disturb."></textarea>
+    <button class="btn primary" id="gen" style="width:100%;margin-top:10px">✨ Generate task</button>
+    <p class="sub" style="margin-top:8px">Uses your Gemini CLI read-only. Nothing is written until you confirm below.</p>
+  </div>
+
+  <div class="card" id="previewCard" style="display:none">
+    <div class="sub">Preview <span id="pvMeta"></span></div>
+    <p class="sub" style="margin:6px 0">Review / edit the Tasker XML, then save it into the import folder.</p>
+    <textarea id="xml" spellcheck="false" style="min-height:220px;font-family:monospace;font-size:12px"></textarea>
+    <button class="btn primary" id="save" style="width:100%;margin-top:10px">💾 Save to import folder</button>
+    <div id="saveResult" class="sub" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card">
+    <div class="sub">Saved tasks <span id="outDir" class="sub"></span></div>
+    <div id="outputs" class="empty">—</div>
+  </div>
+
+  <details class="card">
+    <summary class="sub">Settings</summary>
+    <label for="binary" style="margin-top:10px">Gemini binary</label>
+    <input id="binary" placeholder="gemini" autocomplete="off">
+    <label for="model" style="margin-top:10px">Model (empty = CLI default)</label>
+    <input id="model" placeholder="" autocomplete="off">
+    <label for="importDir" style="margin-top:10px">Tasker import folder</label>
+    <input id="importDir" placeholder="/sdcard/Download/SynthOS (Claude Code)/" autocomplete="off">
+    <button class="btn ghost" id="cfgSave" style="width:100%;margin-top:10px">Save settings</button>
+  </details>
+</div>
+<div id="toast"></div>
+<script>
+var $=function(s){return document.getElementById(s)};
+var TOKEN=null;try{TOKEN=localStorage.getItem('synth_tasker-gen_token')}catch(e){}
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show')},2600)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]})}
+function hdr(){var h={'Content-Type':'application/json'};if(TOKEN)h['X-Synth-Token']=TOKEN;return h}
+function needTok(){if(!TOKEN){$('tokbar').style.display='block';toast('Token required');return true}return false}
+
+function render(d){
+  $('dot').classList.remove('bad');$('liveTxt').textContent='live';
+  var c=d.config||{};
+  $('ver').textContent='v'+(d.version||'?')+' · '+(c.binary||'gemini')+' · '+(c.model||'auto');
+  var out=d.outputs||{};
+  $('kpis').innerHTML='<div class="kpi b"><small>Queue</small><b>'+(d.queue||0)+'</b></div>'+
+    '<div class="kpi '+(d.active?'y':'')+'"><small>active</small><b>'+(d.active?1:0)+'</b></div>'+
+    '<div class="kpi b"><small>Saved</small><b>'+(out.count||0)+'</b></div>'+
+    '<div class="kpi '+(d.quotaUntil?'r':'g')+'"><small>API limit</small><b>'+(d.quotaUntil?'Paused':'free')+'</b></div>';
+  if(!$('binary').value&&c.binary)$('binary').value=c.binary;
+  if(!$('model').value&&c.model)$('model').value=c.model;
+  if(!$('importDir').value&&c.importDir)$('importDir').value=c.importDir;
+}
+function loadOutputs(){
+  fetch('/api/v1/outputs').then(function(r){return r.json()}).then(function(d){
+    $('outDir').textContent=d.importDir?('· '+d.importDir):'';
+    var f=d.files||[];
+    $('outputs').className=f.length?'':'empty';
+    $('outputs').innerHTML=f.length?f.map(function(x){
+      return '<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)"><span class="badge b-ok">.tsk.xml</span><span style="font-size:12px;color:var(--muted);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(x.name)+'</span><span style="font-size:11px;color:var(--muted)">'+(x.size||0)+' B</span></div>';
+    }).join(''):(d.exists===false?'Import folder not found yet — it will be created on first save.':'—');
+  }).catch(function(){});
+}
+function refresh(){fetch('/api/v1/status').then(function(r){return r.json()}).then(render).catch(function(){$('dot').classList.add('bad');$('liveTxt').textContent='offline'})}
+
+$('gen').onclick=function(){
+  if(needTok())return;
+  var desc=$('desc').value.trim();if(desc.length<3){toast('Describe the automation');return}
+  var name=$('name').value.trim()||'task';
+  $('gen').disabled=true;$('previewCard').style.display='block';$('xml').value='Generating…';$('pvMeta').textContent='';$('saveResult').textContent='';
+  fetch('/api/v1/generate',{method:'POST',headers:hdr(),body:JSON.stringify({description:desc,name:name})})
+  .then(function(r){return r.json().then(function(d){return{code:r.status,d:d}})}).then(function(x){
+    $('gen').disabled=false;var d=x.d;
+    if(x.code===401){$('tokbar').style.display='block';$('xml').value='Token missing/wrong.';return}
+    if(d.ok){$('xml').value=d.xml;$('pvMeta').textContent='· '+esc(d.filename)+' · '+(d.elapsedMs||0)+'ms';toast('Generated — review, then save');}
+    else{$('xml').value='Error: '+(d.message||d.error||d.status||'unknown')+(d.raw?('\n\n--- raw model output ---\n'+d.raw):'');}
+    refresh();
+  }).catch(function(){$('gen').disabled=false;$('xml').value='Connection error'});
+};
+$('save').onclick=function(){
+  if(needTok())return;
+  var xml=$('xml').value.trim();if(!/<Task\b/i.test(xml)){toast('No valid Tasker XML to save');return}
+  var name=$('name').value.trim()||'task';
+  $('save').disabled=true;$('saveResult').textContent='Saving…';
+  fetch('/api/v1/save',{method:'POST',headers:hdr(),body:JSON.stringify({name:name,xml:xml,confirm:true})})
+  .then(function(r){return r.json()}).then(function(d){
+    $('save').disabled=false;
+    if(d.ok){$('saveResult').innerHTML='<span style="color:var(--green)">✓ Saved: '+esc(d.path)+' ('+(d.bytes||0)+' B)</span><br>Now open Tasker → Import and pick this file.';loadOutputs();toast('Saved to import folder');}
+    else{$('saveResult').innerHTML='<span style="color:var(--yellow)">'+esc(d.message||'Error')+'</span>';}
+  }).catch(function(){$('save').disabled=false;$('saveResult').textContent='Connection error'});
+};
+$('cfgSave').onclick=function(){
+  if(needTok())return;
+  var body={binary:$('binary').value.trim()||'gemini',model:$('model').value.trim(),importDir:$('importDir').value.trim()||'/sdcard/Download/SynthOS (Claude Code)/'};
+  fetch('/api/v1/config',{method:'POST',headers:hdr(),body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(d){
+    if(d.ok){toast('Settings saved');loadOutputs();}else{toast(d.message||'Error')}
+  }).catch(function(){toast('Connection error')});
+};
+$('tokSave').onclick=function(){var v=$('tokInput').value.trim();if(!v)return;TOKEN=v;try{localStorage.setItem('synth_tasker-gen_token',v)}catch(e){}$('tokbar').style.display='none';toast('Token saved');loadOutputs()};
+if(!TOKEN)$('tokbar').style.display='block';
+refresh();loadOutputs();setInterval(refresh,3000);
+</script>
+</body>
+</html>
