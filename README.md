@@ -5,7 +5,7 @@ in your own words; SYNTH.TASKER GEN asks your **Gemini CLI** to produce a Tasker
 task as XML, lets you review it, and — only when you confirm — saves it as a
 `.tsk.xml` file into your Tasker **import folder**. Then you import it in Tasker.
 
-> Part of **SYNTH.UNIVERSE** · Status: **BETA** — not yet device-tested; screenshots to follow.
+> Part of **SYNTH.UNIVERSE** · Status: **BETA** — installed and set up through the SYNTH.CONTROL launcher on a Galaxy Fold 7 (Termux, Node 24). Generating tasks needs your own Gemini CLI, which was not available in the test run — without it the app shows a clear "CLI not found" message. Screenshots to follow.
 > Runs standalone **or** as a tool inside the [SYNTH.CONTROL](https://github.com/SYNTHTECHLABS/synth-control) launcher (port **4921**).
 
 ## Requirements

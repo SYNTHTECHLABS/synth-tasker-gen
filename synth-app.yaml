@@ -1,7 +1,7 @@
 schema: 1
 id: tasker-gen
 name: SYNTH.TASKER GEN
-version: 0.1.0
+version: 0.1.1
 category: ai
 runtime: termux
 standalone: true
