@@ -2,7 +2,7 @@
 
 # SYNTH.TASKER GEN
 
-**Project page:** [synthtechlabs.github.io/projects/tasker-gen](https://synthtechlabs.github.io/projects/tasker-gen/) · **All SYNTH.UNIVERSE tools:** [synthtechlabs.github.io](https://synthtechlabs.github.io/)
+**Project page:** [synthtechlabs.github.io/projects/tasker-gen](https://synthtechlabs.github.io/projects/tasker-gen/) · **All SYNTH.UNIVERSE tools:** [synthtechlabs.github.io](https://synthtechlabs.github.io/) · **Help:** [support](https://synthtechlabs.github.io/support/)
 
 **Generate importable Tasker tasks from plain language.** Describe an automation
 in your own words; SYNTH.TASKER GEN asks your **Gemini CLI** to produce a Tasker
@@ -78,3 +78,16 @@ git-ignored.
 | POST | `/api/v1/save` | token + `confirm:true` | write `<name>.tsk.xml` to the import folder |
 
 Zero runtime dependencies (pure Node.js standard library). Apache-2.0.
+
+<!-- credits -->
+## Credits
+
+SYNTH.TASKER GEN builds on the work of these projects. Thank you!
+
+- [Tasker](https://tasker.joaoapps.com/) — João Dias (joaomgcd)
+- [Termux](https://termux.dev/) — Termux contributors
+- [Node.js](https://nodejs.org/) — OpenJS Foundation
+- [Gemini CLI](https://github.com/google-gemini/gemini-cli) — Google
+
+All credits: [synthtechlabs.github.io/credits/](https://synthtechlabs.github.io/credits/). Names and logos belong to their owners; this project is independent and not affiliated with them.
+<!-- /credits -->
