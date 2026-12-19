@@ -1,3 +1,5 @@
+<p align="left"><a href="https://synthtechlabs.github.io/"><img src="docs/logo.png" width="84" alt="SYNTH Tech Labs"></a></p>
+
 # SYNTH.TASKER GEN
 
 **Project page:** [synthtechlabs.github.io/projects/tasker-gen](https://synthtechlabs.github.io/projects/tasker-gen/) · **All SYNTH.UNIVERSE tools:** [synthtechlabs.github.io](https://synthtechlabs.github.io/)
