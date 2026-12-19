@@ -1,5 +1,7 @@
 # SYNTH.TASKER GEN
 
+**Project page:** [synthtechlabs.github.io/projects/tasker-gen](https://synthtechlabs.github.io/projects/tasker-gen/) · **All SYNTH.UNIVERSE tools:** [synthtechlabs.github.io](https://synthtechlabs.github.io/)
+
 **Generate importable Tasker tasks from plain language.** Describe an automation
 in your own words; SYNTH.TASKER GEN asks your **Gemini CLI** to produce a Tasker
 task as XML, lets you review it, and — only when you confirm — saves it as a
